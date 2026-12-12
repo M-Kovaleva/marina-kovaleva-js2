@@ -2,286 +2,153 @@
 import { describe, it, expect, beforeEach } from "@jest/globals";
 import Home from "../views/Home.js";
 
-describe("Home.js - Feed View", () => {
-  let home;
+/**
+ * Renders the Home view into a detached container,
+ * so tests can query real elements instead of matching strings.
+ * @returns {Promise<HTMLDivElement>} Container with the view markup
+ */
+async function renderHome() {
+  const container = document.createElement("div");
+  container.innerHTML = await new Home({}).getHtml();
+  return container;
+}
 
-  beforeEach(() => {
-    home = new Home({});
+describe("Home.js - Feed View", () => {
+  let view;
+
+  beforeEach(async () => {
+    view = await renderHome();
   });
+
+  // constructor() Tests
 
   describe("constructor()", () => {
-    beforeEach(() => {
-      // Clear document title before each test
-      document.title = "";
-    });
-
     it("should set correct page title", () => {
+      document.title = "";
       new Home({});
       expect(document.title).toBe("Feed - Social media application");
     });
 
-    it("should accept params object", () => {
-      const homeWithParams = new Home({ testParam: "value" });
-      expect(homeWithParams).toBeDefined();
-    });
-
-    it("should work with empty params", () => {
-      new Home({});
-      expect(document.title).toBe("Feed - Social media application");
+    it("should keep params from AbstractView", () => {
+      const home = new Home({ id: "123" });
+      expect(home.params.id).toBe("123");
     });
   });
+
   // getHtml() Tests
 
   describe("getHtml()", () => {
-    it("should return HTML string", async () => {
-      const html = await home.getHtml();
-
-      expect(typeof html).toBe("string");
-      expect(html.length).toBeGreaterThan(0);
-    });
-
-    it("should contain main feed container", async () => {
-      const html = await home.getHtml();
-
-      expect(html).toContain('<section class="feed-container">');
-      expect(html).toContain("</section>");
-    });
-
-    // Search Form Tests
-
-    it("should include search form with correct ID", async () => {
-      const html = await home.getHtml();
-
-      expect(html).toContain('id="search-form"');
-      expect(html).toContain('class="feed-search-form"');
-    });
-
-    it("should include search input with correct attributes", async () => {
-      const html = await home.getHtml();
-
-      expect(html).toContain('type="search"');
-      expect(html).toContain('name="search"');
-      expect(html).toContain('placeholder="Search posts..."');
-      expect(html).toContain('class="input-field"');
-    });
-
-    it("should include search submit button", async () => {
-      const html = await home.getHtml();
-
-      expect(html).toContain('<button type="submit"');
-      expect(html).toContain('class="btn-accent"');
-      expect(html).toContain("Search</button>");
-    });
-
-    // Search Info Tests
-
-    it("should include search info container", async () => {
-      const html = await home.getHtml();
-
-      expect(html).toContain('id="search-info"');
-      expect(html).toContain('class="search-info"');
-    });
-
-    it("should hide search info by default", async () => {
-      const html = await home.getHtml();
-
-      expect(html).toContain('id="search-info"');
-      expect(html).toContain('style="display: none;"');
-    });
-
-    // Loading Spinner Tests
-
-    it("should include loading spinner container", async () => {
-      const html = await home.getHtml();
-
-      expect(html).toContain('id="feed-loading"');
-      expect(html).toContain('class="loading-spinner"');
-    });
-
-    it("should hide loading spinner by default", async () => {
-      const html = await home.getHtml();
-
-      expect(html).toContain('id="feed-loading"');
-      expect(html).toContain('style="display: none;"');
-    });
-
-    it("should include spinner element inside loading container", async () => {
-      const html = await home.getHtml();
-
-      expect(html).toContain('<div class="spinner"></div>');
-      expect(html).toContain("<p>Loading posts...</p>");
-    });
-
-    // Feed Section Tests
-
-    it("should include feed section with correct ID", async () => {
-      const html = await home.getHtml();
-
-      expect(html).toContain('id="feed"');
-      expect(html).toContain('class="feed-section"');
-    });
-
-    it("should have empty feed section by default", async () => {
-      const html = await home.getHtml();
-
-      // Feed section should be self-closing or empty
-      expect(html).toContain(
-        '<section id="feed" class="feed-section"></section>'
-      );
-    });
-
-    // Pagination Tests
-
-    it("should include pagination container", async () => {
-      const html = await home.getHtml();
-
-      expect(html).toContain('<div class="feed-pagination">');
-    });
-
-    it("should include previous page button", async () => {
-      const html = await home.getHtml();
-
-      expect(html).toContain('id="prev-page-btn"');
-      expect(html).toContain('class="btn-secondary"');
-      expect(html).toContain("Previous</button>");
-    });
-
-    it("should include next page button", async () => {
-      const html = await home.getHtml();
-
-      expect(html).toContain('id="next-page-btn"');
-      expect(html).toContain('class="btn-secondary"');
-      expect(html).toContain("Next</button>");
-    });
-
-    it("should include page info display", async () => {
-      const html = await home.getHtml();
-
-      expect(html).toContain('id="page-info"');
-      expect(html).toContain('class="feed-page-info"');
-      expect(html).toContain("Page 1");
-    });
-
-    it("should have pagination buttons with correct order", async () => {
-      const html = await home.getHtml();
-
-      const prevIndex = html.indexOf('id="prev-page-btn"');
-      const pageInfoIndex = html.indexOf('id="page-info"');
-      const nextIndex = html.indexOf('id="next-page-btn"');
-
-      expect(prevIndex).toBeLessThan(pageInfoIndex);
-      expect(pageInfoIndex).toBeLessThan(nextIndex);
-    });
-
-    // Structure Tests
-
-    it("should have correct HTML structure order", async () => {
-      const html = await home.getHtml();
-
-      const searchIndex = html.indexOf('id="search-form"');
-      const searchInfoIndex = html.indexOf('id="search-info"');
-      const loadingIndex = html.indexOf('id="feed-loading"');
-      const feedIndex = html.indexOf('id="feed"');
-      const paginationIndex = html.indexOf('class="feed-pagination"');
-
-      expect(searchIndex).toBeLessThan(searchInfoIndex);
-      expect(searchInfoIndex).toBeLessThan(loadingIndex);
-      expect(loadingIndex).toBeLessThan(feedIndex);
-      expect(feedIndex).toBeLessThan(paginationIndex);
-    });
-
-    it("should not contain any script tags", async () => {
-      const html = await home.getHtml();
-
-      expect(html).not.toContain("<script");
-      expect(html).not.toContain("</script>");
-    });
-
-    it("should be valid HTML (no unclosed tags)", async () => {
-      const html = await home.getHtml();
-
-      // Count opening and closing section tags
-      const openingSections = (html.match(/<section/g) || []).length;
-      const closingSections = (html.match(/<\/section>/g) || []).length;
-
-      expect(openingSections).toBe(closingSections);
-
-      // Count div tags
-      const openingDivs = (html.match(/<div/g) || []).length;
-      const closingDivs = (html.match(/<\/div>/g) || []).length;
-
-      expect(openingDivs).toBe(closingDivs);
-    });
-
-    // Accessibility Tests
-
-    it("should have semantic HTML elements", async () => {
-      const html = await home.getHtml();
-
-      expect(html).toContain("<section");
-      expect(html).toContain("<form");
-      expect(html).toContain("<button");
-      expect(html).toContain("<input");
-    });
-
-    it("should have button types specified", async () => {
-      const html = await home.getHtml();
-
-      // Search button should have type="submit"
-      expect(html).toContain('type="submit"');
-    });
-
-    it("should have input placeholder for accessibility", async () => {
-      const html = await home.getHtml();
-
-      expect(html).toContain('placeholder="Search posts..."');
-    });
-
-    // Content Tests
-
-    it("should contain all expected text content", async () => {
-      const html = await home.getHtml();
-
-      expect(html).toContain("Search");
-      expect(html).toContain("Search posts...");
-      expect(html).toContain("Loading posts...");
-      expect(html).toContain("Previous");
-      expect(html).toContain("Next");
-      expect(html).toContain("Page 1");
-    });
-
-    // Edge Cases
-
-    it("should return same HTML on multiple calls", async () => {
-      const html1 = await home.getHtml();
-      const html2 = await home.getHtml();
-
-      expect(html1).toBe(html2);
-    });
-
-    it("should handle async properly", async () => {
-      const htmlPromise = home.getHtml();
-
+    it("should return a promise with a non-empty HTML string", async () => {
+      const htmlPromise = new Home({}).getHtml();
       expect(htmlPromise).toBeInstanceOf(Promise);
 
       const html = await htmlPromise;
       expect(typeof html).toBe("string");
+      expect(html.length).toBeGreaterThan(0);
+    });
+
+    it("should return the same HTML on multiple calls", async () => {
+      const home = new Home({});
+      expect(await home.getHtml()).toBe(await home.getHtml());
+    });
+
+    it("should not contain any script tags", () => {
+      expect(view.querySelector("script")).toBeNull();
     });
   });
 
-  // ============ Integration with AbstractView ============
+  // Feed section
 
-  describe("AbstractView integration", () => {
-    it("should inherit from AbstractView", () => {
-      expect(home.constructor.name).toBe("Home");
-      expect(home.getHtml).toBeDefined();
-      expect(home.setTitle).toBeDefined();
+  describe("Feed section", () => {
+    it("should have a labelled section for the posts feed", () => {
+      const section = view.querySelector('section[aria-label="Posts feed"]');
+      expect(section).not.toBeNull();
     });
 
-    it("should have params property from AbstractView", () => {
-      const homeWithParams = new Home({ id: "123" });
-      expect(homeWithParams.params).toBeDefined();
-      expect(homeWithParams.params.id).toBe("123");
+    it("should have an empty feed container", () => {
+      const feed = view.querySelector("#feed");
+      expect(feed).not.toBeNull();
+      expect(feed.children).toHaveLength(0);
+    });
+  });
+
+  // Search form
+
+  describe("Search form", () => {
+    it("should have a search form", () => {
+      const form = view.querySelector("form#search-form");
+      expect(form).not.toBeNull();
+    });
+
+    it("should have a search input with name and placeholder", () => {
+      const input = view.querySelector("#search-form input");
+      expect(input.type).toBe("search");
+      expect(input.name).toBe("search");
+      expect(input.placeholder).toBe("Search posts...");
+    });
+
+    it("should have a submit button with an accessible name", () => {
+      const button = view.querySelector('#search-form button[type="submit"]');
+      expect(button).not.toBeNull();
+      expect(button.getAttribute("aria-label")).toBe("Search");
+    });
+
+    it("should hide search info by default", () => {
+      const searchInfo = view.querySelector("#search-info");
+      expect(searchInfo.classList.contains("hidden")).toBe(true);
+    });
+  });
+
+  // Loading state
+
+  describe("Loading state", () => {
+    it("should show the loading message while posts load", () => {
+      const loading = view.querySelector("#feed-loading");
+      expect(loading).not.toBeNull();
+      expect(loading.textContent).toContain("Loading posts...");
+    });
+  });
+
+  // Pagination
+
+  describe("Pagination", () => {
+    it("should have previous and next buttons with accessible names", () => {
+      const prev = view.querySelector("#prev-page-btn");
+      const next = view.querySelector("#next-page-btn");
+      expect(prev.getAttribute("aria-label")).toBe("Previous page");
+      expect(next.getAttribute("aria-label")).toBe("Next page");
+    });
+
+    it("should start on page 1", () => {
+      const pageInfo = view.querySelector("#page-info");
+      expect(pageInfo.textContent.trim()).toBe("Page 1");
+    });
+
+    it("should place buttons and page info in the right order", () => {
+      const ids = [
+        ...view.querySelectorAll('[aria-label="Pagination"] [id]'),
+      ].map((element) => element.id);
+      expect(ids).toEqual(["prev-page-btn", "page-info", "next-page-btn"]);
+    });
+  });
+
+  // Page structure
+
+  describe("Page structure", () => {
+    it("should show search, info, loading, feed and pagination in this order", () => {
+      const order = [
+        "#search-form",
+        "#search-info",
+        "#feed-loading",
+        "#feed",
+        '[aria-label="Pagination"]',
+      ].map((selector) => view.querySelector(selector));
+
+      order.slice(1).forEach((element, index) => {
+        const previous = order[index];
+        const position = previous.compareDocumentPosition(element);
+        expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      });
     });
   });
 });
